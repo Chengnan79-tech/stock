@@ -1,0 +1,69 @@
+{
+  "entities": {
+    "Asset": {
+      "title": "Asset",
+      "description": "User's individual portfolio assets or holdings",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "currency": { "type": "string" },
+        "totalUnits": { "type": "number" },
+        "avgCost": { "type": "number" },
+        "currentPrice": { "type": "number" },
+        "lastUpdated": { "type": "string" },
+        "sector": { "type": "string" },
+        "riskLevel": { "type": "string" }
+      },
+      "required": ["userId", "symbol", "name", "type", "currency", "totalUnits", "avgCost", "currentPrice", "lastUpdated"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Buy/sell transactions recorded for portfolio tracking",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "assetId": { "type": "string" },
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "date": { "type": "string" },
+        "units": { "type": "number" },
+        "price": { "type": "number" },
+        "fee": { "type": "number" },
+        "note": { "type": "string" }
+      },
+      "required": ["userId", "assetId", "symbol", "name", "type", "date", "units", "price", "fee"]
+    },
+    "WatchlistItem": {
+      "title": "WatchlistItem",
+      "description": "Items in the user's personal investment watchlist",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "symbol": { "type": "string" },
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "currency": { "type": "string" },
+        "addedAt": { "type": "string" }
+      },
+      "required": ["userId", "symbol", "name", "type", "currency", "addedAt"]
+    }
+  },
+  "firestore": {
+    "assets/{assetId}": {
+      "schema": "Asset",
+      "description": "Portfolio holdings collection indexed by asset ID"
+    },
+    "transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Transaction events logged for tracking ledger"
+    },
+    "watchlist/{watchlistId}": {
+      "schema": "WatchlistItem",
+      "description": "Watchlist observation list for user asset monitoring"
+    }
+  }
+}

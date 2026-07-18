@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Validation for Asset
+    function isValidAsset(data) {
+      return data.userId is string &&
+             data.symbol is string && data.symbol.size() <= 100 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.type is string &&
+             data.currency is string && data.currency.size() <= 10 &&
+             data.totalUnits is number &&
+             data.avgCost is number &&
+             data.currentPrice is number &&
+             data.lastUpdated is string;
+    }
+
+    // Validation for Transaction
+    function isValidTransaction(data) {
+      return data.userId is string &&
+             data.assetId is string &&
+             data.symbol is string && data.symbol.size() <= 100 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.type is string && (data.type == 'buy' || data.type == 'sell') &&
+             data.date is string &&
+             data.units is number &&
+             data.price is number &&
+             data.fee is number &&
+             (!('note' in data) || data.note is string);
+    }
+
+    // Validation for WatchlistItem
+    function isValidWatchlistItem(data) {
+      return data.userId is string &&
+             data.symbol is string && data.symbol.size() <= 100 &&
+             data.name is string && data.name.size() <= 200 &&
+             data.type is string &&
+             data.currency is string && data.currency.size() <= 10 &&
+             data.addedAt is string;
+    }
+
+    // Assets security rules
+    match /assets/{assetId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidAsset(request.resource.data);
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid && isValidAsset(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Transactions security rules
+    match /transactions/{transactionId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidTransaction(request.resource.data);
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid && isValidTransaction(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+
+    // Watchlist security rules
+    match /watchlist/{watchlistId} {
+      allow get: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid && isValidWatchlistItem(request.resource.data);
+      allow update: if isSignedIn() && resource.data.userId == request.auth.uid && request.resource.data.userId == request.auth.uid && isValidWatchlistItem(request.resource.data);
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

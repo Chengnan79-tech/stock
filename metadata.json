@@ -1,0 +1,6 @@
+{
+  "name": "Fund Tracker",
+  "description": "管理與自動更新淨值的基金投資組合追蹤系統，整合即時市場數據與 Gemini AI 自動化投資報表分析。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
